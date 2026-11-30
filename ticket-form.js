@@ -20,9 +20,16 @@ function seatPriceText(seatId) {
   return Number.isInteger(price) ? `1人 ${formatYen(price)}` : "料金 調整中";
 }
 
+// 電話番号の全角の数字・ハイフン（長音の「ー」なども）を半角にそろえる。ツールにはこの形で送る
+function normalizeTel(tel) {
+  return tel.normalize("NFKC").replace(/[‐－―ー−]/g, "-").trim();
+}
+
+// 電話番号の目安のチェック（そろえた後の形で見る）
 function telDigitsOk(tel) {
-  const digits = tel.replace(/\D/g, "").length;
-  return /^[0-9+\-()\s]+$/.test(tel) && digits >= 10 && digits <= 13;
+  const half = normalizeTel(tel);
+  const digits = half.replace(/\D/g, "").length;
+  return /^[0-9+\-()\s]+$/.test(half) && digits >= 10 && digits <= 13;
 }
 
 export function initTicketForm(form) {
@@ -268,7 +275,7 @@ export function initTicketForm(form) {
       name: fields.name.value.trim(),
       kana: fields.kana.value.trim(),
       email: fields.email.value.trim(),
-      tel: fields.tel.value.trim(),
+      tel: normalizeTel(fields.tel.value),
       message: fields.message.value.trim(),
       noticeConsent: fields.notice.checked,
       privacyConsent: fields.privacy.checked,
