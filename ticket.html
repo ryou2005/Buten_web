@@ -150,6 +150,15 @@
                   <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
                 </div>
 
+                <fieldset class="form-group notice-consent">
+                  <legend>お申し込みの前にご確認ください <span class="required">必須</span></legend>
+                  <ul class="notice-list" data-notice-list></ul>
+                  <label class="checkbox-label" for="notice-consent">
+                    <input type="checkbox" id="notice-consent" name="noticeConsent" required>
+                    <span>上の注意事項を確認しました。 <span class="required">必須</span></span>
+                  </label>
+                </fieldset>
+
                 <div class="form-group privacy-consent">
                   <label class="checkbox-label" for="privacy-consent">
                     <input type="checkbox" id="privacy-consent" name="privacyConsent" required>
@@ -185,11 +194,11 @@
                 </div>
                 <p class="done-mail" data-done-mail></p>
                 <ul class="done-notes">
-                  <li><b>まだご予約は確定していません。</b>運営で確認のうえ、ご予約確定のメールをお送りします（指定席は座席番号をお知らせします）。</li>
-                  <li>当日は会場の受付で<b>受付番号</b>と<b>お名前</b>をお伝えください。</li>
-                  <li>お支払いは当日、受付でお願いいたします。</li>
+                  <li data-done-next></li>
+                  <li>当日は会場の受付で<b>受付番号</b>と<b>お名前</b>をお伝えください。お支払いは当日、受付でお願いいたします。</li>
+                  <li><b>開演10分前（13:20）までに受付にお越しにならない場合は、キャンセル扱いとなります。</b></li>
                   <li>念のため、この画面を保存（スクリーンショット）しておくと安心です。</li>
-                  <li>変更・キャンセルは<a href="contact.html?subject=ticket">お問い合わせフォーム</a>から受付番号を添えてご連絡ください。</li>
+                  <li>変更・キャンセルは<a href="contact.html?subject=ticket">お問い合わせフォーム</a>から受付番号とお名前を添えてご連絡ください。</li>
                 </ul>
                 <dl class="confirm-list" data-done-list></dl>
                 <div class="done-actions">

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calcTotal, countTickets, formatYen, isEventOver, salesState, selectionError } from "../ticket-utils.js";
+import { calcTotal, formatYen, isEventOver, newRequestId, salesState, selectionError } from "../ticket-utils.js";
 
 const eventDate = { year: 2027, month: 4, day: 29 };
 const config = {
@@ -22,11 +22,11 @@ test("受付状況は設定どおり。知らない値は受付前として扱�
   assert.equal(salesState({ ...config, status: "opne" }, eventDate, now), "before");
 });
 
-test("料金が決まっていれば合計を出し、未定の券種を選んでいれば null", () => {
-  const prices = { reserved: { adult: 3000, student: 1500 }, free: { adult: 2500, student: null } };
-  assert.equal(calcTotal("reserved", { adult: 2, student: 1 }, prices), 7500);
-  assert.equal(calcTotal("free", { adult: 2, student: 0 }, prices), 5000);
-  assert.equal(calcTotal("free", { adult: 1, student: 1 }, prices), null);
+test("合計は 人数 × 1人の料金。料金が決まっていなければ null", () => {
+  const prices = { reserved: 1500, free: 1000 };
+  assert.equal(calcTotal("reserved", 3, prices), 4500);
+  assert.equal(calcTotal("free", 2, prices), 2000);
+  assert.equal(calcTotal("free", 2, { reserved: 1500, free: null }), null);
 });
 
 test("金額の表示", () => {
@@ -35,10 +35,17 @@ test("金額の表示", () => {
   assert.equal(formatYen(null), "調整中");
 });
 
-test("席種・人数の選び方をチェックする", () => {
-  assert.equal(countTickets({ adult: 2, student: 3 }), 5);
-  assert.match(selectionError("", { adult: 1 }, config), /席種/);
-  assert.match(selectionError("free", { adult: 0, student: 0 }, config), /1人以上/);
-  assert.match(selectionError("free", { adult: 5, student: 4 }, config), /8人まで/);
-  assert.equal(selectionError("free", { adult: 5, student: 3 }, config), "");
+test("席種・人数の選び方をチェックする（1〜8人）", () => {
+  assert.match(selectionError("", 1, config), /席種/);
+  assert.match(selectionError("free", 0, config), /1人以上/);
+  assert.match(selectionError("free", 9, config), /8人まで/);
+  assert.equal(selectionError("free", 8, config), "");
+  assert.equal(selectionError("reserved", 1, config), "");
+});
+
+test("重複防止のキーは UUID の形で、毎回ちがう", () => {
+  const a = newRequestId();
+  const b = newRequestId();
+  assert.match(a, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.notEqual(a, b);
 });

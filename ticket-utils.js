@@ -15,20 +15,11 @@ export function salesState(config, eventDate, now = new Date()) {
   return ["before", "open", "closed"].includes(config.status) ? config.status : "before";
 }
 
-export function countTickets(tickets) {
-  return Object.values(tickets).reduce((sum, n) => sum + (Number.isInteger(n) && n > 0 ? n : 0), 0);
-}
-
-// 合計金額。枚数を選んだ券種に料金が決まっていないものがあれば null
-export function calcTotal(seatType, tickets, prices) {
-  let total = 0;
-  for (const [kind, count] of Object.entries(tickets)) {
-    if (!count) continue;
-    const price = prices[seatType]?.[kind];
-    if (!Number.isInteger(price)) return null;
-    total += price * count;
-  }
-  return total;
+// 合計金額（人数 × 1人の料金）。料金が決まっていなければ null
+export function calcTotal(seatType, count, prices) {
+  const price = prices[seatType];
+  if (!Number.isInteger(price) || !Number.isInteger(count)) return null;
+  return price * count;
 }
 
 export function formatYen(value) {
@@ -37,12 +28,23 @@ export function formatYen(value) {
 }
 
 // 席種と人数の選び方に問題があれば、お客さんに見せる文を返す（問題なければ空文字）
-export function selectionError(seatType, tickets, config) {
+export function selectionError(seatType, count, config) {
   if (!config.seatTypes.some((seat) => seat.id === seatType)) return "席種を選んでください。";
-  const total = countTickets(tickets);
-  if (total === 0) return "人数を1人以上選んでください。";
-  if (total > config.maxPeoplePerApplication) {
+  if (!Number.isInteger(count) || count < 1) return "人数を1人以上選んでください。";
+  if (count > config.maxPeoplePerApplication) {
     return `1回のお申し込みは${config.maxPeoplePerApplication}人までです。それより多い場合はお問い合わせください。`;
   }
   return "";
+}
+
+// 重複防止のキー（フォームを開いたときに作り、送り直しても同じ値を送る）
+export function newRequestId() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  // 古いブラウザ向け：UUID（v4）の形を自分で作る
+  const bytes = new Uint8Array(16);
+  globalThis.crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }

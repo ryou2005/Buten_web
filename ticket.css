@@ -510,3 +510,21 @@
   border: 1px solid var(--line);
   background: var(--kinari);
 }
+
+/* ---------- 入力：申し込みの前の注意事項 ---------- */
+.notice-consent {
+  padding: 18px 20px;
+  background: var(--kinari);
+  border-left: 2px solid var(--shu);
+}
+
+.notice-list {
+  margin: 8px 0 16px;
+  padding-left: 1.3em;
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+.notice-list li + li {
+  margin-top: 6px;
+}

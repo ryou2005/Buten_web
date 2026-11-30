@@ -1,9 +1,10 @@
 // 20周年記念公演 チケット申込フォーム（ticket.html）
-// 入力 → 確認 → 完了 の3画面。席種・券種・料金・配慮の項目は ticket-config.js から組み立てる
-// 送り先は座席割り当てツールの Web申込（backend/web-application/README.md）。1件の申し込み = 1組
+// 入力 → 確認 → 完了 の3画面。席種・料金・配慮・注意事項は ticket-config.js から組み立てる
+// 送り先は座席割り当てツールの Web申込（backend/web-application/README.md）。1件の申し込み = 1組（1〜8人）
+// 入力チェック・受付番号・メールの送信はツールが行う。ここでのチェックは、入力の手間を減らすための目安
 
 import { EVENT, TICKET_CONFIG } from "./ticket-config.js";
-import { calcTotal, countTickets, formatYen, salesState, selectionError } from "./ticket-utils.js";
+import { calcTotal, formatYen, newRequestId, salesState, selectionError } from "./ticket-utils.js";
 
 const STATUS_LABELS = { few: "残りわずか", soldout: "満席" };
 
@@ -15,9 +16,8 @@ function el(tag, className, text) {
 }
 
 function seatPriceText(seatId) {
-  const prices = TICKET_CONFIG.prices[seatId] || {};
-  if (TICKET_CONFIG.ticketKinds.some((kind) => !Number.isInteger(prices[kind.id]))) return "料金 調整中";
-  return TICKET_CONFIG.ticketKinds.map((kind) => `${kind.label} ${formatYen(prices[kind.id])}`).join(" ／ ");
+  const price = TICKET_CONFIG.prices[seatId];
+  return Number.isInteger(price) ? `1人 ${formatYen(price)}` : "料金 調整中";
 }
 
 function telDigitsOk(tel) {
@@ -86,62 +86,53 @@ export function initTicketForm(form) {
   if (initial) initial.input.checked = true;
 
   // ---------- 人数（− 人数 ＋） ----------
-  const tickets = Object.fromEntries(TICKET_CONFIG.ticketKinds.map((kind) => [kind.id, 0]));
-  const steppers = TICKET_CONFIG.ticketKinds.map((kind) => {
-    const row = el("div", "kind-row");
-    const labelBox = el("div");
-    const name = el("span", "kind-row-label", kind.label);
-    name.id = `kind-${kind.id}`;
-    const price = el("span", "kind-row-price");
-    labelBox.append(name, price);
-
-    const stepper = el("div", "stepper");
-    const minus = el("button", "", "−");
-    minus.type = "button";
-    minus.setAttribute("aria-label", `${kind.label}を1人減らす`);
-    const count = el("output", "", "0");
-    count.setAttribute("aria-labelledby", name.id);
-    const plus = el("button", "", "＋");
-    plus.type = "button";
-    plus.setAttribute("aria-label", `${kind.label}を1人増やす`);
-    minus.addEventListener("click", () => changeCount(kind.id, -1));
-    plus.addEventListener("click", () => changeCount(kind.id, 1));
-    stepper.append(minus, count, plus);
-
-    row.append(labelBox, stepper);
-    kindBox.append(row);
-    return { kind, price, minus, plus, count };
-  });
+  // 1件の申し込み = 1組。年齢の区分はないので、人数だけを選ぶ
+  let count = 1;
+  const kindRow = el("div", "kind-row");
+  const labelBox = el("div");
+  const peopleLabel = el("span", "kind-row-label", "人数");
+  peopleLabel.id = "people-label";
+  labelBox.append(peopleLabel, el("span", "kind-row-price", "お膝の上でご覧になる未就学のお子さまは数えません"));
+  const stepper = el("div", "stepper");
+  const minus = el("button", "", "−");
+  minus.type = "button";
+  minus.setAttribute("aria-label", "1人減らす");
+  const countOut = el("output", "", "1");
+  countOut.setAttribute("aria-labelledby", peopleLabel.id);
+  const plus = el("button", "", "＋");
+  plus.type = "button";
+  plus.setAttribute("aria-label", "1人増やす");
+  minus.addEventListener("click", () => changeCount(-1));
+  plus.addEventListener("click", () => changeCount(1));
+  stepper.append(minus, countOut, plus);
+  kindRow.append(labelBox, stepper);
+  kindBox.append(kindRow);
 
   const update = () => {
     const seatId = selectedSeat();
-    const total = countTickets(tickets);
     const max = TICKET_CONFIG.maxPeoplePerApplication;
-    steppers.forEach(({ kind, price, minus, plus, count }) => {
-      count.textContent = String(tickets[kind.id]);
-      minus.disabled = tickets[kind.id] === 0;
-      plus.disabled = total >= max;
-      const yen = seatId ? TICKET_CONFIG.prices[seatId]?.[kind.id] : undefined;
-      price.textContent = seatId ? `1人 ${formatYen(yen)}` : "";
-    });
+    countOut.textContent = String(count);
+    minus.disabled = count <= 1;
+    plus.disabled = count >= max;
     seatNote.textContent = TICKET_CONFIG.seatTypes.find((seat) => seat.id === seatId)?.note || "";
 
     totalBox.replaceChildren();
-    if (total > 0) {
-      const amount = seatId ? calcTotal(seatId, tickets, TICKET_CONFIG.prices) : null;
-      const countText = el("span");
-      countText.append("合計 ", el("b", "", String(total)), " 人");
-      const amountText = el("span");
-      amountText.append("当日お支払い ", amount === null ? "料金が決まり次第お知らせします" : el("b", "", formatYen(amount)));
-      totalBox.append(countText, amountText);
-    }
-    if (total >= max) totalBox.append(el("span", "field-hint", `1回のお申し込みは${max}人までです`));
+    const amount = seatId ? calcTotal(seatId, count, TICKET_CONFIG.prices) : null;
+    const countText = el("span");
+    countText.append("合計 ", el("b", "", String(count)), " 人");
+    const amountText = el("span");
+    amountText.append(
+      "当日お支払い ",
+      !seatId ? "席種を選ぶと表示します" : amount === null ? "料金が決まり次第お知らせします" : el("b", "", formatYen(amount)),
+    );
+    totalBox.append(countText, amountText);
+    if (count >= max) totalBox.append(el("span", "field-hint", `1回のお申し込みは${max}人までです`));
   };
 
-  function changeCount(kindId, diff) {
-    const next = tickets[kindId] + diff;
-    if (next < 0 || (diff > 0 && countTickets(tickets) >= TICKET_CONFIG.maxPeoplePerApplication)) return;
-    tickets[kindId] = next;
+  function changeCount(diff) {
+    const next = count + diff;
+    if (next < 1 || next > TICKET_CONFIG.maxPeoplePerApplication) return;
+    count = next;
     formError.hidden = true;
     update();
   }
@@ -164,6 +155,10 @@ export function initTicketForm(form) {
     return { option, input };
   });
   const selectedCare = () => careInputs.filter(({ input }) => input.checked).map(({ option }) => option.id);
+  // ---------- 申し込みの前の注意事項 ----------
+  const noticeList = form.querySelector("[data-notice-list]");
+  noticeList.replaceChildren(...TICKET_CONFIG.notices.map((text) => el("li", "", text)));
+
   const careLabels = (ids) =>
     TICKET_CONFIG.careOptions.filter((option) => ids.includes(option.id)).map((option) => option.label).join("\n") || "なし";
 
@@ -196,8 +191,13 @@ export function initTicketForm(form) {
     tel: form.querySelector("#tel"),
     message: form.querySelector("#message"),
     website: form.querySelector("#website"),
+    notice: form.querySelector("#notice-consent"),
     privacy: form.querySelector("#privacy-consent"),
   };
+
+  // 重複防止のキー。送り直しても同じ値を送るので、通信が途切れて送り直しても申し込みは1件だけになる。
+  // 受け付けられたら、次の申し込みのために新しく作る
+  let requestId = newRequestId();
 
   const setValidity = (input, message) => {
     input.setCustomValidity(message);
@@ -222,15 +222,11 @@ export function initTicketForm(form) {
 
   const summaryRows = (data) => {
     const seat = TICKET_CONFIG.seatTypes.find((s) => s.id === data.seatType);
-    const ticketText = TICKET_CONFIG.ticketKinds
-      .filter((kind) => data.tickets[kind.id] > 0)
-      .map((kind) => `${kind.label} ${data.tickets[kind.id]}人`)
-      .join("\n");
-    const amount = calcTotal(data.seatType, data.tickets, TICKET_CONFIG.prices);
+    const amount = calcTotal(data.seatType, data.count, TICKET_CONFIG.prices);
     return [
       ["公演", `${EVENT.title}\n${EVENT.dateText}　${EVENT.venue}`],
       ["席種", seat?.label || data.seatType],
-      ["人数", `${ticketText}\n（合計 ${countTickets(data.tickets)}人）`],
+      ["人数", `${data.count}人`],
       ["当日お支払い", amount === null ? "料金が決まり次第お知らせします" : formatYen(amount), "total"],
       ["お席の配慮", careLabels(data.care)],
       ["お名前", `${data.name}（${data.kana}）`],
@@ -252,7 +248,7 @@ export function initTicketForm(form) {
     event.preventDefault();
     formError.hidden = true;
 
-    const problem = selectionError(selectedSeat(), tickets, TICKET_CONFIG);
+    const problem = selectionError(selectedSeat(), count, TICKET_CONFIG);
     if (problem) {
       formError.textContent = problem;
       formError.hidden = false;
@@ -265,14 +261,16 @@ export function initTicketForm(form) {
     if (!form.reportValidity()) return;
 
     order = {
+      requestId,
       seatType: selectedSeat(),
-      tickets: { ...tickets },
+      count,
       care: selectedCare(),
       name: fields.name.value.trim(),
       kana: fields.kana.value.trim(),
       email: fields.email.value.trim(),
       tel: fields.tel.value.trim(),
       message: fields.message.value.trim(),
+      noticeConsent: fields.notice.checked,
       privacyConsent: fields.privacy.checked,
       website: fields.website.value,
     };
@@ -313,13 +311,16 @@ export function initTicketForm(form) {
           : result.emailSent
             ? `${order.email} に受付メールをお送りしました。`
             : "受付メールをお送りできませんでした。お申し込みは受け付けていますので、この受付番号を控えておいてください。";
+        views.done.querySelector("[data-done-next]").textContent =
+          order.seatType === "free"
+            ? "自由席のお申し込みは、これで確定しました。当日、開場後にお好きな席にお座りください。"
+            : "まだお席は決まっていません。公演の2週間前（4月15日ごろ）に、座席番号をメールでお知らせします。";
         renderList(views.done.querySelector("[data-done-list]"), summaryRows(order));
         form.reset();
-        Object.keys(tickets).forEach((id) => {
-          tickets[id] = 0;
-        });
+        count = 1;
         update();
         order = null;
+        requestId = newRequestId();
         showStep("done");
         return;
       }

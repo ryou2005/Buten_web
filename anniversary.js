@@ -61,11 +61,12 @@ export function initAnniversaryPromo(now = new Date()) {
   document.body.classList.add("has-anniv-bar");
 }
 
+// 料金表（1人あたり。年齢の区分はない）。特設ページに data-price-table の表があるときだけ作る
 function renderPriceTable(table) {
   const head = el("thead");
   const headRow = el("tr");
-  headRow.append(el("th", "", "席種"), ...TICKET_CONFIG.ticketKinds.map((kind) => {
-    const th = el("th", "", kind.label);
+  headRow.append(...["席種", "料金（1人）"].map((text) => {
+    const th = el("th", "", text);
     th.scope = "col";
     return th;
   }));
@@ -76,10 +77,8 @@ function renderPriceTable(table) {
     const row = el("tr");
     const th = el("th", "", seat.label);
     th.scope = "row";
-    row.append(th, ...TICKET_CONFIG.ticketKinds.map((kind) => {
-      const price = TICKET_CONFIG.prices[seat.id]?.[kind.id];
-      return el("td", Number.isInteger(price) ? "yen" : "tbd", formatYen(price));
-    }));
+    const price = TICKET_CONFIG.prices[seat.id];
+    row.append(th, el("td", Number.isInteger(price) ? "yen" : "tbd", formatYen(price)));
     body.append(row);
   });
   table.querySelector("thead")?.remove();

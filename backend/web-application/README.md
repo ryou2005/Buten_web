@@ -1,55 +1,63 @@
 # 20周年記念公演 Web申込（座席割り当てツールとのつなぎ方）
 
-サイトの申込フォーム（`ticket.html`）は、座席割り当てツールの「Web申込」に申し込みを送ります。
+サイトの申込フォーム（`ticket.html`・`ticket-form.js`）は、座席割り当てツール（別リポジトリ `ticket`）の「Web申込」に申し込みを送ります。
 **席の数を数えるのも、席を決めるのもツールだけ**です（団員の分と一般の分を同じ404席・224席から数え、売りすぎを防ぐ）。
-ツールはまだできていないので、それまでフォームはテストモードで動きます（`ticket-config.js` の `apiEndpoint` が空）。
+**入力チェック・受付番号・メールの送信も、ツールが行います**（2026-11-30 から。以前ここにあった `application.mjs` は使わなくなったので消した）。
+
+ツールの API の URL を `ticket-config.js` の `apiEndpoint` に入れるとつながります。空のあいだは、フォームはテストモードで動きます。
 
 ## 流れ
 
-1. お客さんがフォームで申し込む（1件 = 1組、最大8人）
+1. お客さんがフォームで申し込む（1件 = 1組、1〜8人。年齢の区分はない）
 2. ツールが申し込みを保存して受付番号（通し番号 1, 2, 3…）を付け、お客さんに「受付メール」、りょうに通知メールを送る
-3. りょうがツールの「Web申込」一覧で「割り当て」を押す。指定席は組のルールで席が決まり、自由席は枚数を数える
-4. ツールがお客さんに「席の決定メール」を送る（指定席は「C列5〜7番」のように座席番号入り）
-5. 当日、受付で受付番号かお名前で探し（F10）、代金と引き換えにチケットを渡して配布済みにする
+   - 自由席は、この時点で確定（受付メールで「自由席○枚」と伝える）
+   - 指定席は、2/28までの分は2月末にまとめて、3/1以降の分はりょうが割り当てる。4/15に確定して「席の決定メール」を送る
+3. 当日、受付で受付番号かお名前で探し、代金と引き換えにチケットを渡す。開演10分前（13:20）までに来なかった組はキャンセルになる
 
-## ツールに作る API
+## ツールの API
 
-`ticket-config.js` の `apiEndpoint` に、この2つを持つ URL を設定する。
+`apiEndpoint` は `https://<ツールの Supabase プロジェクト>.supabase.co/functions/v1/api`。
+CORS で許可しているのは `https://wadaiko-buten.net` と、開発用の `http://localhost:5173` だけ。
 
 ### `POST {apiEndpoint}/applications` 申し込み
 
-送られてくる JSON：
-
 ```json
 {
+  "requestId": "6f1c2a3e-8b4d-4e0a-9f12-3c5d7e9a1b20",
   "seatType": "reserved",
-  "tickets": { "adult": 2, "student": 1 },
+  "count": 3,
   "care": ["mobility"],
   "name": "山田 太郎",
   "kana": "ヤマダ タロウ",
   "email": "yamada@example.com",
   "tel": "090-1234-5678",
   "message": "",
+  "noticeConsent": true,
   "privacyConsent": true,
   "website": ""
 }
 ```
 
+- `requestId`：重複防止のキー（UUID）。フォームを開いたときに作り、送り直しても同じ値を送る。同じキーが2回届いても、ツールは新しく保存せず、最初の受付番号を返す
 - `seatType`：`reserved`（指定席）/ `free`（自由席）
-- `tickets`：券種ごとの人数（`adult` 一般・`student` 高校生以下）。合計 = 組の人数
-- `care`：配慮が必要なこと（ツールの配慮メモ F14 に入れる）。`mobility` 足が不自由・`wheelchair` 車椅子・`smallChild` 小さな子連れ
-- `website`：ボット対策の欄。入力があれば受け付けない
+- `count`：組の人数（1〜8）。親の膝の上で見る未就学児は数えない
+- `care`：配慮が必要なこと（ツールの配慮メモ F14 に入る）。`mobility` 足が不自由・`wheelchair` 車椅子・`smallChild` 小さな子連れ
+- `noticeConsent`：申し込みの前の注意事項を確認したか（true のみ受け付ける）
+- `privacyConsent`：個人情報の取り扱いへの同意（true のみ受け付ける）
+- `website`：ボット対策の隠し欄。値が入っていたら受け付けない
+- フリガナはひらがなでもよい（ツールがカタカナにそろえる）。電話番号は数字10〜13桁で、全角の数字でもよい
 
 返すもの：
 
 | 状況 | ステータス | 中身 |
 |---|---|---|
-| 受け付けた | 200 | `{ "success": true, "receiptNo": 12, "emailSent": true }` |
+| 受け付けた（同じ requestId の再送も含む） | 200 | `{ "success": true, "receiptNo": 12, "emailSent": true }` |
 | 入力ミス | 400 | `{ "error": "入力内容をご確認ください。", "details": ["…"] }` |
-| 受付期間外 | 403 | `{ "error": "現在、お申し込みは受け付けておりません。" }` |
-| 選んだ席種の残りがない | 409 | `{ "error": "…", "availability": { … } }` |
+| 受付期間外・受付を止めている | 403 | `{ "error": "現在、お申し込みは受け付けておりません。" }` |
+| 選んだ席種の残りがない | 409 | `{ "error": "指定席は満席となりました。自由席でしたらお申し込みいただけます。", "availability": { … } }` |
+| 同じ IP から1時間に5件を超えた | 429 | `{ "error": "申し込みが集中しています。時間をおいてお試しください。" }` |
 
-`emailSent` は受付メールを送れたかどうか。送れなくても受け付けは成立し、画面に受付番号が出る。
+`emailSent` は受付メールを送れたかどうか。送れなくても受け付けは成立し、画面に受付番号が出る（ツールの管理画面から再送できる）。
 
 ### `GET {apiEndpoint}/availability` 空き状況
 
@@ -57,25 +65,15 @@
 { "open": true, "availability": { "reserved": "available", "free": "few" } }
 ```
 
-`available`（受付中）/ `few`（残りわずか）/ `soldout`（満席）。正確な残り枚数は出さない。
-指定席は「残り席数 − 割り当て待ちの Web申込の人数」で判定すると、割り当て待ちのぶん売りすぎにくい。
+- `available`（受付中）/ `few`（残りわずか：残り50席以下）/ `soldout`（満席）。正確な残り枚数は出さない
+- 「残り席数 − 割り当て待ちの人数（団員の分も含む）」で判定する。409 の判定も同じ
+- `open` は、ツールの受付期間（12/20（仮）〜4/28）の中で、受付を止めていないとき true
 
-## このフォルダの部品（`application.mjs`）
+## 受付状況の切り替え
 
-ツールのサーバー側の処理から読み込んで使う。AWS や Supabase には依存しない。
-`config`・`event` には、サイトの `ticket-config.js` の `TICKET_CONFIG`・`EVENT` と同じものを渡す。
+フォームを開けるかどうかは `ticket-config.js` の `status`（`before` / `open` / `closed`）で決まる。
+ツールの側にも受付期間と「受付を止める」スイッチがあるので、`status` を `open` にするのは、ツールの受付開始（12/20（仮））に合わせる。
 
-| 関数 | 使う場面 |
-|---|---|
-| `validateApplication(body, config)` | 申し込みを保存する前のチェック。`{ errors, value }` を返す |
-| `isSalesOpen(config, event)` | 受付期間内か（公演日を過ぎたら締め切る） |
-| `receivedEmail(application, config, event)` | 受付メール（申し込み直後） |
-| `adminEmail(application, config, event)` | りょうへの通知メール（申し込み直後） |
-| `assignedEmail(application, seats, config, event)` | 席の決定メール（りょうが割り当てたとき）。`seats` は指定席なら `{ row: "C", from: 5, to: 7 }`、自由席なら `null` |
+## メールの文面
 
-`application` は `validateApplication` の `value` に、保存時に付けた `receiptNo` を足したもの。
-
-## 決まっていないこと
-
-- メールの送り方（ツールのサーバーから送る仕組み。お問い合わせフォームで使っている AWS SES を使うか、別のサービスにするか）
-- 指定席が埋まったあとに届いた指定席の申し込みの扱い（自由席に切り替えて案内するか）
+ツールのリポジトリの `supabase/functions/_shared/emails.ts` にある。直すときはツールの側で直す。
