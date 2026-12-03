@@ -100,6 +100,11 @@ html.loaded .hero-inner {
   line-height: 2;
 }
 
+/* 言葉の途中で改行しない（「和 / 太鼓」のような折り返しを防ぐ） */
+.hero-copy .phrase {
+  display: inline-block;
+}
+
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
@@ -669,6 +674,15 @@ html.loaded .hero-inner {
 }
 
 /* ---------- Mobile ---------- */
+/* スマホ：写真の上に載せるものを減らす。
+   20周年のカードは画面下の帯（anniversary.js）と同じ内容なので出さない。home の下の欄とメニューにも 20周年の案内がある */
+@media (max-width: 600px) {
+  .hero-anniv,
+  .hero-copy .eyebrow {
+    display: none;
+  }
+}
+
 @media (max-width: 960px) {
   .hero-inner {
     grid-template-columns: 1fr;

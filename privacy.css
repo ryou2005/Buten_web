@@ -88,6 +88,26 @@
   color: #45474b;
 }
 
+.privacy-block p + p {
+  margin-top: 8px;
+}
+
+.privacy-block ul {
+  margin: 8px 0 0;
+  padding-left: 1.4em;
+  list-style: disc;
+}
+
+.privacy-block li {
+  font-size: 1rem;
+  line-height: 2;
+  color: #45474b;
+}
+
+.privacy-block li + li {
+  margin-top: 6px;
+}
+
 .privacy-block a {
   color: var(--ai);
   text-decoration: underline;
