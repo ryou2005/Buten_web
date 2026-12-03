@@ -85,10 +85,15 @@
 }
 
 .anniv-hero-facts dt {
+  flex: none; /* 札（日時・会場・料金）は縮めない（縮むと「料 / 金」と縦に折れる） */
   padding: 0 10px;
   border: 1px solid rgba(255, 255, 255, 0.6);
   font-size: 0.8rem;
   letter-spacing: 0.1em;
+}
+
+.anniv-hero-facts dd .phrase {
+  display: inline-block; /* 「1,000 / 円」のように途中で改行しない */
 }
 
 .anniv-hero-facts dd {

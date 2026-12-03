@@ -257,6 +257,17 @@ a {
   }
 }
 
+/* さらに狭いとき（961〜1100px）は「20周年公演・チケット」が入るように、もう少し詰める（詰めないと 1011px 以下で2行に折れる） */
+@media (min-width: 961px) and (max-width: 1100px) {
+  .main-nav {
+    gap: 12px;
+  }
+
+  .main-nav .nav-anniv {
+    padding: 8px 10px;
+  }
+}
+
 /* スマホ：画面下の「チケットのお申し込み」の帯（anniversary.js が足す） */
 .anniv-bar {
   display: none;
@@ -273,6 +284,7 @@ a {
     color: #fff;
     box-shadow: 0 -4px 20px rgba(25, 47, 79, 0.18);
     padding-bottom: env(safe-area-inset-bottom);
+    transition: transform 0.3s, visibility 0.3s;
   }
 
   .anniv-bar-link {
@@ -295,6 +307,12 @@ a {
     font-size: 1.1rem;
     font-weight: 600;
     opacity: 0.9;
+  }
+
+  /* home で、写真の上の20周年のボタンが見えているあいだは隠す（anniversary.js） */
+  .anniv-bar.is-away {
+    transform: translateY(100%);
+    visibility: hidden;
   }
 
   .anniv-bar-text::after {

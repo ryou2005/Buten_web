@@ -35,6 +35,11 @@ export function initAnniversaryPromo(now = new Date()) {
     return;
   }
 
+  // 帯と home のボタンの文字（受付中は「チケット申込」）
+  const promoText = salesState(TICKET_CONFIG, EVENT.date, now) === "open" ? "20周年記念公演 チケット申込" : "20周年記念公演 詳しくはこちら";
+  const heroButton = document.querySelector(".hero-anniv-btn");
+  if (heroButton) heroButton.textContent = promoText;
+
   const page = location.pathname.split("/").pop();
   if (PAGES_WITHOUT_BAR.includes(page)) return;
   try {
@@ -48,7 +53,7 @@ export function initAnniversaryPromo(now = new Date()) {
   bar.setAttribute("aria-label", "20周年記念公演のお知らせ");
   const link = el("a", "anniv-bar-link");
   link.href = "20th.html";
-  link.append(el("span", "anniv-bar-date", "2027.4.29"), el("span", "anniv-bar-text", salesState(TICKET_CONFIG, EVENT.date, now) === "open" ? "20周年記念公演 チケット申込" : "20周年記念公演 詳しくはこちら"));
+  link.append(el("span", "anniv-bar-date", "2027.4.29"), el("span", "anniv-bar-text", promoText));
   const close = el("button", "anniv-bar-close", "×");
   close.type = "button";
   close.setAttribute("aria-label", "このお知らせを閉じる");
@@ -64,6 +69,12 @@ export function initAnniversaryPromo(now = new Date()) {
   bar.append(link, close);
   document.body.append(bar);
   document.body.classList.add("has-anniv-bar");
+
+  // home のスマホ：写真の上の20周年のボタンが見えているあいだは、同じ内容の帯を隠す（二重に出さない）。
+  // スクロールしてボタンが見えなくなったら帯を出す
+  if (heroButton && heroButton.offsetParent !== null && "IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => bar.classList.toggle("is-away", entry.isIntersecting)).observe(heroButton);
+  }
 }
 
 // 料金表（1人あたり。年齢の区分はない）。特設ページに data-price-table の表があるときだけ作る
