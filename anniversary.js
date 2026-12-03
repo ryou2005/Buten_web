@@ -1,6 +1,6 @@
 // 20周年記念公演の告知
 //   ・全ページ：スマホで画面下に告知の帯を出す（受付中は「チケット申込」）。公演日を過ぎたら告知（data-anniv-promo）を消す
-//   ・特設ページ（20th.html）：料金表・開場時間・申込ボタンを ticket-config.js の内容にする
+//   ・特設ページ（20th.html）：料金表・開場時間・当日の連絡先・申込ボタンを ticket-config.js の内容にする
 
 import { EVENT, TICKET_CONFIG } from "./ticket-config.js";
 import { formatYen, isEventOver, salesState } from "./ticket-utils.js";
@@ -22,6 +22,11 @@ export function fillEventInfo(root = document) {
   root.querySelectorAll('[data-event="venue"]').forEach((node) => (node.textContent = EVENT.venue));
   if (time) root.querySelectorAll('[data-event="time"]').forEach((node) => (node.textContent = time));
   root.querySelectorAll("[data-ticket-max]").forEach((node) => (node.textContent = String(TICKET_CONFIG.maxPeoplePerApplication)));
+  // 当日の連絡先。リンク（a）なら、押すと電話がかかるようにする
+  root.querySelectorAll('[data-event="phone"]').forEach((node) => {
+    node.textContent = EVENT.dayPhone;
+    if (node.tagName === "A") node.href = `tel:${EVENT.dayPhone.replace(/-/g, "")}`;
+  });
 }
 
 export function initAnniversaryPromo(now = new Date()) {

@@ -25,7 +25,8 @@
           "@type": "Event",
           "@id": "https://wadaiko-buten.net/20th.html#event",
           "name": "和太鼓 武天 20周年記念公演",
-          "startDate": "2027-04-29",
+          "startDate": "2027-04-29T13:30:00+09:00",
+          "doorTime": "2027-04-29T13:00:00+09:00",
           "eventStatus": "https://schema.org/EventScheduled",
           "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
           "location": {
@@ -123,11 +124,11 @@
             </div>
             <dl class="info-list reveal">
               <div><dt>公演名</dt><dd>和太鼓 武天 20周年記念公演</dd></div>
-              <div><dt>日時</dt><dd><span data-event="date">2027年4月29日（木・祝）</span><br><span data-event="time">開場・開演時間は決まり次第お知らせします</span></dd></div>
+              <div><dt>日時</dt><dd><span data-event="date">2027年4月29日（木・祝）</span><br><span data-event="time">開場 13:00 ／ 開演 13:30</span></dd></div>
               <div><dt>会場</dt><dd>秋川キララホール<span class="dd-sub">東京都あきる野市秋川1-16-1</span></dd></div>
-              <div><dt>座席</dt><dd>未定（決まり次第お知らせします）</dd></div>
-              <div><dt>料金</dt><dd>未定（決まり次第お知らせします）</dd></div>
-              <div><dt>お支払い</dt><dd>当日、会場の受付にて</dd></div>
+              <div><dt>座席</dt><dd>指定席・自由席（お申し込みのときにお選びいただけます）</dd></div>
+              <div><dt>料金</dt><dd>指定席 1,500円 ／ 自由席 1,000円</dd></div>
+              <div><dt>お支払い</dt><dd>当日、会場の受付にて（現金のみ）</dd></div>
             </dl>
           </div>
         </section>
@@ -151,19 +152,36 @@
           </div>
         </section>
 
-        <!-- 座席と料金（決まったら席種カードと料金表 data-price-table を戻す。コミット bc5fe8f の 20th.html を参照） -->
+        <!-- 座席と料金（料金表 data-price-table は ticket-config.js の料金から作る） -->
         <section class="sec anniv-price" id="price">
           <div class="wrap">
             <div class="label">TICKET</div>
             <h2 class="sec-h">座席と料金</h2>
-            <div class="seat-card">
-              <h3>未定</h3>
-              <p>座席・料金は決まり次第、このページでお知らせします。</p>
+            <div class="seat-cards" data-seat-cards>
+              <article class="seat-card">
+                <h3>指定席</h3>
+                <p>運営で座席を決め、公演の2週間前（4月15日ごろ）にメールで座席番号をお知らせします。1回のお申し込みのお席は並びになります。</p>
+              </article>
+              <article class="seat-card">
+                <h3>自由席</h3>
+                <p>お申し込みの時点で確定します。当日、開場後にお好きな席にお座りください。</p>
+              </article>
+            </div>
+            <div class="price-table-wrap">
+              <table class="price-table" data-price-table>
+                <caption>料金</caption>
+                <tbody>
+                  <tr><th scope="row">指定席</th><td class="yen">1,500円</td></tr>
+                  <tr><th scope="row">自由席</th><td class="yen">1,000円</td></tr>
+                </tbody>
+              </table>
             </div>
             <ul class="price-notes">
-              <li>お支払いは当日、会場の受付でお願いいたします。お申し込みの時点でのお支払いはありません。</li>
-              <li>1回のお申し込みは1組<span data-ticket-max>8</span>人までです。</li>
-              <li>未就学児の入場・料金については決まり次第お知らせします。</li>
+              <li>お支払いは当日、会場の受付でお願いいたします。<b>お支払いは現金のみです。</b>お申し込みの時点でのお支払いはありません。</li>
+              <li><b>開演10分前（13:20）までに受付にお越しにならない場合は、キャンセル扱いとさせていただきます。</b>遅れる場合は、13:20までに <a href="tel:09010590266" data-event="phone">090-1059-0266</a> へご連絡ください。ご連絡いただいた場合は、開演後もお席をお取りしておきます。</li>
+              <li>1回のお申し込みは1組<span data-ticket-max>8</span>名までです。9名以上の場合は<a href="contact.html?subject=ticket">お問い合わせフォーム</a>からご相談ください（お席が離れる場合があります）。</li>
+              <li>親御さまのお膝の上でご覧になる未就学のお子さまは無料です（人数に含めないでください）。</li>
+              <li>当日券の販売はございません。</li>
             </ul>
           </div>
         </section>
@@ -182,17 +200,17 @@
               <li class="step reveal">
                 <span class="step-num">02</span>
                 <h3>受付メールが<wbr>届く</h3>
-                <p>「受付番号」が書かれたメールがすぐに届きます。この時点ではまだご予約は確定していません。</p>
+                <p>「受付番号」が書かれたメールがすぐに届きます。自由席は、この時点で確定です。</p>
               </li>
               <li class="step reveal">
                 <span class="step-num">03</span>
-                <h3>ご予約確定の<wbr>メールが届く</h3>
-                <p>運営で確認のうえ、ご予約確定のメールをお送りします。</p>
+                <h3>座席番号の<wbr>お知らせ</h3>
+                <p>指定席のみ。公演の2週間前（4月15日ごろ）に、座席番号をメールでお知らせします。</p>
               </li>
               <li class="step reveal">
                 <span class="step-num">04</span>
                 <h3>当日、受付で<wbr>お支払い</h3>
-                <p>会場の受付で受付番号とお名前をお伝えください。お支払いと引き換えにチケットをお渡しします。</p>
+                <p>開演10分前（13:20）までに、会場の受付で受付番号とお名前をお伝えください。お支払い（現金のみ）と引き換えにチケットをお渡しします。</p>
               </li>
             </ol>
             <div class="how-cta">
@@ -227,7 +245,7 @@
             <div class="faq-list">
               <details>
                 <summary>支払いはいつ、どのようにしますか？</summary>
-                <p>当日、会場の受付でお支払いください。お支払いと引き換えにチケットをお渡しします。お申し込みの時点でのお支払いはありません。</p>
+                <p>当日、会場の受付でお支払いください。お支払いは現金のみです。お支払いと引き換えにチケットをお渡しします。お申し込みの時点でのお支払いはありません。</p>
               </details>
               <details>
                 <summary>確認メールが届きません。</summary>
@@ -239,11 +257,15 @@
               </details>
               <details>
                 <summary>9人以上でまとめて申し込めますか？</summary>
-                <p>1回のお申し込みは1組<span data-ticket-max>8</span>人までです。団体でのご来場など、それより多い場合は<a href="contact.html?subject=ticket">お問い合わせフォーム</a>からご相談ください。</p>
+                <p>1回のお申し込みは1組<span data-ticket-max>8</span>名までです。団体でのご来場など、それより多い場合は<a href="contact.html?subject=ticket">お問い合わせフォーム</a>からご相談ください。なお、お席が離れる場合があります。</p>
+              </details>
+              <details>
+                <summary>当日、遅れそうです。</summary>
+                <p>開演10分前（13:20）までに受付にお越しにならない場合は、キャンセル扱いとさせていただきます。遅れる場合は、13:20までに <a href="tel:09010590266" data-event="phone">090-1059-0266</a> へお電話ください。ご連絡いただいた場合は、開演後もお席をお取りしておきます。</p>
               </details>
               <details>
                 <summary>小さな子どもと一緒に行けますか？</summary>
-                <p>未就学児の入場・料金については決まり次第お知らせします。なお、和太鼓は大きな音が出ますので、音が苦手なお子さまはご注意ください。</p>
+                <p>はい。親御さまのお膝の上でご覧になる未就学のお子さまは無料です（お申し込みの人数に含めないでください）。なお、和太鼓は大きな音が出ますので、音が苦手なお子さまはご注意ください。</p>
               </details>
             </div>
           </div>
