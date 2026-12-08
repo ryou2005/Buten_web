@@ -24,12 +24,12 @@ export const TICKET_CONFIG = {
   // 座席割り当てツールの Web申込 API の URL（末尾の / は不要）
   //   本番：ツールの本番用 Supabase プロジェクトを作ったら、https://<プロジェクト>.supabase.co/functions/v1/api を入れる
   // 空のあいだはテストモード：送信しても申し込みはされず、画面上で流れだけ確認できる
-  apiEndpoint: "",
+  apiEndpoint: "https://wdoiymqonvbxbjvlrvwa.supabase.co/functions/v1/api",
 
   // 受付状況 "before"（受付開始前）/ "open"（受付中）/ "closed"（受付終了）
   // 公演日を過ぎると、ここに関係なく「受付終了」になる
   status: "before",
-  opensText: "", // 受付開始前に表示する開始日 例 "2027年1月30日（土）"
+  opensText: "12月9日（水）17:00", // 受付開始前に表示する開始日 例 "2027年1月30日（土）"
 
   // 1件の申し込み（1組）の上限人数。これより多い場合はお問い合わせへ
   maxPeoplePerApplication: 8,
