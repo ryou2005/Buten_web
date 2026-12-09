@@ -31,3 +31,6 @@ dist-ssr
 
 # Lambda deployment package (backend/create_deployment_package.ps1 で生成)
 backend/function.zip
+
+# Claude Code の個人設定
+.claude/settings.local.json
